@@ -92,6 +92,14 @@ describe('classify', () => {
     expect(c('पोलिसांनी व्हिडिओ कॉल करून अटक करू म्हटलं').scamType).toBe('digital_arrest')
   })
 
+  test('English "never ask for your OTP" is reassurance, not a red flag', () => {
+    expect(c('The bank will never ask for your PIN or OTP over a call').redFlags).toEqual([])
+  })
+
+  test('Hindi "nahi to" (otherwise) does NOT cancel a red flag', () => {
+    expect(c('OTP batao nahi to account band ho jayega').redFlags).toEqual(expect.arrayContaining(['asksOtpPin', 'threat']))
+  })
+
   test('checks every recognition alternative, not just the first', () => {
     expect(c('kuch samajh nahi aaya', 'otp maang raha tha').redFlags).toContain('asksOtpPin')
   })

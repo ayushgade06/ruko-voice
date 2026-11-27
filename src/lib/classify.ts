@@ -25,6 +25,7 @@ export type Classification = {
 const FLAGS: Record<RedFlag, Phrase[]> = {
   asksOtpPin: phrases([
     'otp', 'pin', 'cvv', 'password', 'code', 'sms wala number', 'number batao', 'otp sanga', 'otp batao',
+    'bank details', 'card details', 'account number', 'card number', 'बैंक डिटेल्स', 'कार्ड नंबर', 'खाता नंबर',
     'ओटीपी', 'पिन', 'सीवीवी', 'पासवर्ड', 'कोड', 'एसएमएस वाला नंबर', 'नंबर बताओ', 'ओटीपी सांगा', 'कोड सांगा', 'पिन सांगा',
   ]),
   asksMoneyOrQr: phrases([
@@ -32,10 +33,11 @@ const FLAGS: Record<RedFlag, Phrase[]> = {
     'charge', 'charges', 'qr', 'scan', 'paise do', 'paise pathva', 'bhara',
     'पैसे भेजो', 'पेमेंट', 'पे करो', 'ट्रांसफर', 'फीस', 'फाइन', 'जुर्माना', 'चार्ज', 'क्यूआर', 'स्कैन', 'स्कॅन', 'पैसे दो',
     'पैसे पाठवा', 'भरा', 'दंड',
+    'safe account', 'withdraw', 'gift card', 'crypto atm', 'bitcoin', 'सेफ अकाउंट',
   ]),
   remoteAppOrLink: phrases([
     'anydesk', 'any desk', 'teamviewer', 'team viewer', 'quicksupport', 'quick support', 'rustdesk', 'screen share', 'screen sharing',
-    'app download', 'download', 'apk', 'link', 'link pe click',
+    'app download', 'download', 'apk', 'link', 'link pe click', 'http', 'https', 'www', 'remote access', 'install',
     'एनीडेस्क', 'एनी डेस्क', 'टीमव्यूअर', 'टीम व्यूअर', 'क्विक सपोर्ट', 'स्क्रीन शेयर', 'स्क्रीन शेअर', 'डाउनलोड', 'एपीके', 'लिंक*',
   ]),
   videoOrSecrecy: phrases([
@@ -48,6 +50,7 @@ const FLAGS: Record<RedFlag, Phrase[]> = {
   threat: phrases([
     'arrest', 'giraftar', 'police', 'cbi', 'ed', 'customs', 'narcotics', 'drugs', 'drug', 'money laundering', 'warrant', 'case darj',
     'bijli kat', 'bijli kaat', 'connection kat', 'connection kaat', 'account band', 'account block', 'sim band', 'atak', 'vij kapli jail', 'jail',
+    'blocked', 'block', 'suspended', 'suspend', 'disconnected', 'disconnect', 'compromised', 'deactivated',
     'अरेस्ट', 'गिरफ्तार', 'पुलिस', 'पोलीस*', 'पोलिस*', 'सीबीआई', 'ईडी', 'कस्टम*', 'नारकोटिक्स', 'ड्रग*', 'मनी लॉन्ड्रिंग', 'मनी लांड्रिंग',
     'वारंट', 'केस दर्ज', 'बिजली कट', 'बिजली काट', 'कनेक्शन कट', 'अकाउंट बंद', 'खाता बंद', 'अकाउंट ब्लॉक', 'सिम बंद', 'अटक*',
     'वीज कापली', 'वीज कट', 'जेल',
@@ -117,12 +120,20 @@ function sentIn(toks: string[]): boolean {
   )
 }
 
+// English negation only, and only *before* the phrase ("we will never ask for your OTP").
+// Hindi "nahi" is deliberately not used: "OTP batao nahi to account band" is a real threat.
+const NEVER = new Set(['never', 'not', 'dont', 'don', 'won', 'wont'])
+
+/** A red-flag phrase counts unless "never/not/don't" sits within 6 words before it. */
+const flagIn = (toks: string[], list: Phrase[]) =>
+  list.some((p) => findAt(toks, p).some((i) => !toks.slice(Math.max(0, i - 6), i).some((w) => NEVER.has(w))))
+
 /** `texts` = every recognition alternative; a match in any of them counts. */
 export function classify(texts: string[]): Classification {
   const all = texts.map((x) => norm(x).split(' ').filter(Boolean))
   const any = (list: Phrase[]) => all.some((t) => hasAny(t, list))
 
-  const redFlags = (Object.keys(FLAGS) as RedFlag[]).filter((f) => any(FLAGS[f]))
+  const redFlags = (Object.keys(FLAGS) as RedFlag[]).filter((f) => all.some((t) => flagIn(t, FLAGS[f])))
   const drugParcel = all.some((t) => hasAny(t, DRUGS) && hasAny(t, PARCEL))
   const scamType: ScamType = drugParcel ? 'digital_arrest' : (TYPES.find(([, list]) => any(list))?.[0] ?? 'other')
   // ponytail: amounts under ₹10 are almost always "ek aadmi" etc., not money; the read-back catches the rest.

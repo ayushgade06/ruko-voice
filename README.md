@@ -21,7 +21,8 @@ No microphone? Tap and type instead. Want to see it first? **Demo dekhiye** play
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 66 unit tests (classifier + parsers)
+npm test         # 68 unit tests (classifier + parsers)
+npm run eval     # accuracy on 32 labelled calls
 npm run build    # static site in dist/
 ```
 
@@ -37,6 +38,16 @@ ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 With a key, what you say on the Home screen is also sent to `/api/analyze` (`api/analyze.ts`). That endpoint asks Claude for the same structured reading the rules produce. **Rules stay the floor:** Claude can add red flags or name a scam type the rules missed, but it can never remove a warning, and the schema has no "safe" field. A small "AI ne bhi jaancha" badge shows when it contributed. If the key is missing, the request fails, or there's no answer within 8 seconds, Ruko quietly uses the rules alone. Settings shows which mode is on.
+
+## Accuracy
+
+`npm run eval` runs the rules alone over 32 labelled call transcripts (18 scams, 14 legitimate calls; India and US; English, Hindi and Hinglish), carried over from the earlier Ruko copilot:
+
+| Detector | Scams caught | False alarms |
+|---|---|---|
+| Ruko rules | 18 / 18 | 3 / 14 |
+
+The 3 false alarms are legitimate calls that mention an OTP, the police, or a "charge". Ruko errs toward caution there on purpose. Missing a scam costs far more than a false alarm.
 
 ## Browser support
 
