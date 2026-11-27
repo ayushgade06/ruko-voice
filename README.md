@@ -1,6 +1,6 @@
 # Ruko — Pehle poocho.
 
-**Live demo:** _not deployed yet — see [Deploy](#deploy)_
+**Live demo:** https://ruko-voice.vercel.app (use Chrome; tap **Demo dekhiye** to watch without a mic)
 
 ## The problem
 
