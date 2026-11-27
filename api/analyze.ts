@@ -64,8 +64,23 @@ export function GET() {
   return json({ enabled: !!process.env.ANTHROPIC_API_KEY, model: MODEL })
 }
 
+// ponytail: per-instance memory, so a determined caller spread across instances gets more.
+// The real limit is a Vercel Firewall rule on /api/analyze; this just stops a single tab looping.
+const LIMIT = 20 // requests per IP per minute
+const hits = new Map<string, number[]>()
+function limited(ip: string): boolean {
+  const now = Date.now()
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000)
+  recent.push(now)
+  hits.set(ip, recent)
+  if (hits.size > 5000) hits.clear()
+  return recent.length > LIMIT
+}
+
 export async function POST(request: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'AI is off: no ANTHROPIC_API_KEY on the server' }, 503)
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
+  if (limited(ip)) return json({ error: 'Too many requests' }, 429)
   let texts: unknown
   try {
     texts = ((await request.json()) as { texts?: unknown }).texts
