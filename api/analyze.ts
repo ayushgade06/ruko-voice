@@ -87,8 +87,8 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: 'Body must be JSON' }, 400)
   }
-  if (!Array.isArray(texts) || !texts.length || texts.length > 5 || !texts.every((t) => typeof t === 'string'))
-    return json({ error: 'texts must be 1-5 strings' }, 400)
+  if (!Array.isArray(texts) || !texts.length || texts.length > 5 || !texts.every((t) => typeof t === 'string') || !texts.some((t) => t.trim()))
+    return json({ error: 'texts must be 1-5 strings, not all empty' }, 400)
   try {
     const reading = await analyze(texts as string[])
     return reading ? json(reading) : json({ error: 'No reading' }, 502)
