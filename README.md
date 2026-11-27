@@ -21,7 +21,7 @@ No microphone? Tap and type instead. Want to see it first? **Demo dekhiye** play
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 68 unit tests (classifier + parsers)
+npm test         # 69 tests (classifier, parsers, eval)
 npm run eval     # accuracy on 32 labelled calls
 npm run build    # static site in dist/
 ```
