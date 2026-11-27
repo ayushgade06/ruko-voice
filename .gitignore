@@ -6,3 +6,6 @@ dist
 .vercel
 ruko-github/
 HACKATHON_IDEATION_AND_STRATEGY.md
+
+.vercel
+.env*
