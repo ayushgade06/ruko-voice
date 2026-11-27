@@ -1,7 +1,9 @@
+import { CircleHelp, IndianRupee, KeyRound, PlayCircle, SendHorizontal, Settings2, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import BigButton from '../components/BigButton'
 import LanguageChip from '../components/LanguageChip'
 import MicButton from '../components/MicButton'
+import { Logo } from '../components/Shell'
 import Transcript, { RukoSays } from '../components/Transcript'
 import type { RedFlag } from '../lib/classify'
 import type { LangId } from '../lib/languages'
@@ -11,15 +13,12 @@ import type { State } from '../App'
 
 const MIC_TEXT = { idle: 'micLabel', listening: 'listening', thinking: 'thinking', speaking: 'speaking' } as const
 
-const TAPS: [RedFlag | 'other', Key, string][] = [
-  ['asksOtpPin', 'tapOtp', '🔢'],
-  ['asksMoneyOrQr', 'tapMoney', '💸'],
-  ['remoteAppOrLink', 'tapApp', '📱'],
-  ['other', 'tapOther', '❓'],
+const TAPS: [RedFlag | 'other', Key, typeof KeyRound][] = [
+  ['asksOtpPin', 'tapOtp', KeyRound],
+  ['asksMoneyOrQr', 'tapMoney', IndianRupee],
+  ['remoteAppOrLink', 'tapApp', Smartphone],
+  ['other', 'tapOther', CircleHelp],
 ]
-
-const GEAR =
-  'M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.25 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'
 
 type Props = {
   state: State
@@ -41,25 +40,28 @@ export default function Home({ state, fallback, onMic, onLang, onText, onFlag, o
 
   return (
     <>
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-title font-black text-primary">Ruko</h1>
-          <p className="font-bold">{say('tagline')}</p>
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Logo className="size-11" />
+          <div>
+            <h1 className="text-title leading-none font-extrabold tracking-tight text-primary">Ruko</h1>
+            <p className="text-small font-bold text-ink-2">{say('tagline')}</p>
+          </div>
         </div>
         <button
           type="button"
           onClick={onSettings}
           aria-label={say('settings')}
-          className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-primary bg-white text-primary focus-visible:outline-4 focus-visible:outline-ink"
+          className="grid size-12 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-sunk hover:text-primary"
         >
-          <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden="true">
-            <path d={GEAR} />
-          </svg>
+          <Settings2 className="size-7" aria-hidden="true" />
         </button>
       </header>
 
-      {fallback && <p className="font-bold text-primary">{say('otherLang')}</p>}
-      <LanguageChip value={lang} onChange={onLang} />
+      <section className="flex flex-col gap-2">
+        {fallback && <p className="text-small font-bold text-primary">{say('otherLang')}</p>}
+        <LanguageChip value={lang} onChange={onLang} />
+      </section>
 
       {canListen && <MicButton state={mic} label={say(MIC_TEXT[mic])} onClick={onMic} />}
 
@@ -77,17 +79,17 @@ export default function Home({ state, fallback, onMic, onLang, onText, onFlag, o
 
       {fallback && !heard && (
         <section className="flex flex-col gap-3">
-          <p className="font-bold">{say('tapHint')}</p>
+          <h2 className="font-bold">{say('tapHint')}</h2>
           <div className="grid grid-cols-2 gap-3">
-            {TAPS.map(([flag, key, icon]) => (
+            {TAPS.map(([flag, key, Icon]) => (
               <button
                 key={flag}
                 type="button"
                 onClick={() => onFlag(flag)}
-                className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary bg-white p-3 text-center font-bold text-primary shadow focus-visible:outline-4 focus-visible:outline-ink"
+                className="flex min-h-32 flex-col items-start justify-between gap-3 rounded-3xl border-2 border-line bg-surface p-4 text-left font-bold leading-tight shadow-card transition hover:border-primary/40 active:scale-[0.98]"
               >
-                <span aria-hidden="true" className="text-4xl">
-                  {icon}
+                <span className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary">
+                  <Icon className="size-6" aria-hidden="true" />
                 </span>
                 {say(key)}
               </button>
@@ -113,18 +115,27 @@ export default function Home({ state, fallback, onMic, onLang, onText, onFlag, o
             rows={3}
             aria-label={say('typeHere')}
             placeholder={say('typeHere')}
-            className="w-full rounded-2xl border-2 border-ink bg-white p-4 text-body focus-visible:outline-4 focus-visible:outline-primary"
+            className="w-full resize-none rounded-3xl border-2 border-line bg-surface p-4 text-body shadow-card transition placeholder:text-ink-2/70 focus:border-primary focus:outline-none"
           />
-          <BigButton type="submit">{say('send')}</BigButton>
+          <BigButton type="submit">
+            {say('send')}
+            <SendHorizontal aria-hidden="true" />
+          </BigButton>
         </form>
       )}
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto flex flex-col gap-2 pt-2">
         <BigButton variant="danger" onClick={onReport}>
+          <IndianRupee aria-hidden="true" />
           {say('report')}
         </BigButton>
-        <button type="button" onClick={onDemo} className="min-h-12 self-center font-bold text-primary underline underline-offset-4">
-          ▶ {say('demoLink')}
+        <button
+          type="button"
+          onClick={onDemo}
+          className="flex min-h-12 items-center gap-2 self-center rounded-full px-4 text-small font-bold text-primary transition hover:bg-primary-soft"
+        >
+          <PlayCircle className="size-5" aria-hidden="true" />
+          {say('demoLink')}
         </button>
       </div>
     </>

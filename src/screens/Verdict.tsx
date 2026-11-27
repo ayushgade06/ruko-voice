@@ -1,3 +1,4 @@
+import { CircleHelp, ShieldAlert, Sparkles } from 'lucide-react'
 import BigButton from '../components/BigButton'
 import type { ScamType } from '../lib/classify'
 import type { LangId } from '../lib/languages'
@@ -15,26 +16,25 @@ type Props = {
 export default function Verdict({ screen, lang, ai, onReport, onDone }: Props) {
   const fraud = screen.kind === 'fraud'
   const say = (k: Key) => t(k, lang).display
+  const Icon = fraud ? ShieldAlert : CircleHelp
   return (
     <>
-      <svg viewBox="0 0 24 24" className="size-28 self-center" aria-hidden="true">
-        {fraud ? (
-          <>
-            <path d="M12 2 1 21h22L12 2z" fill="#fff" />
-            <path d="M11 9h2v6h-2zm0 8h2v2h-2z" fill="#C62828" />
-          </>
-        ) : (
-          <>
-            <circle cx="12" cy="12" r="11" fill="#fff" />
-            <path d="M12 6a4 4 0 0 0-4 4h2a2 2 0 1 1 3 1.73c-.9.52-2 1.3-2 3.27h2c0-1 .5-1.4 1.3-1.9A4 4 0 0 0 12 6zm-1 11h2v2h-2z" fill="#B45309" />
-          </>
-        )}
-      </svg>
-      <h1 className="text-center text-[40px] leading-tight font-black">{say(fraud ? 'fraudTitle' : 'unsureTitle')}</h1>
-      <p className="text-title font-bold">{say(fraud ? 'fraudLine' : 'unsureLine')}</p>
-      {fraud && <p className="font-bold">{say(`reason_${screen.scamType}`)}</p>}
-      {ai && <p className="self-start rounded-full border-2 border-white px-3 py-1 text-base font-bold">✦ {say('aiChecked')}</p>}
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="relative mt-2 grid size-28 place-items-center self-center">
+        <span aria-hidden="true" className="absolute inset-0 animate-breathe rounded-full bg-white/30 [animation-iteration-count:2]" />
+        <span className={`relative grid size-full animate-pop place-items-center rounded-full bg-white shadow-lift ${fraud ? 'text-danger' : 'text-warn'}`}>
+          <Icon className="size-16" strokeWidth={2.25} aria-hidden="true" />
+        </span>
+      </div>
+      <h1 className="text-center text-display font-extrabold tracking-tight text-balance">{say(fraud ? 'fraudTitle' : 'unsureTitle')}</h1>
+      <p className="text-center text-title font-bold text-balance">{say(fraud ? 'fraudLine' : 'unsureLine')}</p>
+      {fraud && <p className="rounded-3xl bg-black/15 p-5 ring-1 ring-white/20">{say(`reason_${screen.scamType}`)}</p>}
+      {ai && (
+        <p className="flex items-center gap-2 self-center rounded-full bg-white/15 px-4 py-1.5 text-small font-bold ring-1 ring-white/30">
+          <Sparkles className="size-4" aria-hidden="true" />
+          {say('aiChecked')}
+        </p>
+      )}
+      <div className="mt-auto flex flex-col gap-3 pt-2">
         <BigButton variant="light" onClick={onReport}>
           {say('reportFromVerdict')}
         </BigButton>

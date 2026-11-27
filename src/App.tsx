@@ -421,8 +421,10 @@ export default function App() {
   }
 
   const tone = s.screen.name === 'verdict' ? (s.screen.kind === 'fraud' ? 'danger' : 'warn') : 'paper'
+  const sc = s.screen
+  const stepKey = sc.name === 'report' ? `report-${sc.field}` : sc.name === 'question' ? `question-${sc.n}` : sc.name
   return (
-    <Shell lang={s.lang} tone={tone} notice={s.notice} onStartOver={s.screen.name === 'home' ? undefined : home}>
+    <Shell lang={s.lang} tone={tone} notice={s.notice} stepKey={stepKey} onStartOver={s.screen.name === 'home' ? undefined : home}>
       {screen}
     </Shell>
   )

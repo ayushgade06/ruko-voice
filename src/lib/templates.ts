@@ -230,6 +230,38 @@ export const T = {
   help1930: e('मदद: 1930', 'Madad: 1930', 'Help: 1930', 'मदत: 1930'),
   startOver: e('शुरू से', 'Shuru se', 'Start over', 'पुन्हा सुरुवात'),
 
+  // ----- wide-screen side panel -----
+  sideLead: e(
+    'अजीब कॉल आया? बोलकर पूछिए। Ruko बताएगा कि यह फ्रॉड तो नहीं।',
+    'Ajeeb call aaya? Bolkar poochiye. Ruko batayega ki yeh fraud toh nahi.',
+    'Got a strange call? Just say what happened. Ruko tells you if it looks like a scam.',
+    'विचित्र कॉल आला? बोलून विचारा. हा फ्रॉड तर नाही ना, ते Ruko सांगेल.',
+  ),
+  how1: e(
+    'बटन दबाइए और बोलिए क्या हुआ: हिंदी, Hinglish, English या मराठी में।',
+    'Button dabaiye aur boliye kya hua: Hindi, Hinglish, English ya Marathi mein.',
+    'Tap once and say what happened, in Hindi, Hinglish, English or Marathi.',
+    'बटण दाबा आणि काय झालं ते सांगा: हिंदी, Hinglish, English किंवा मराठीत.',
+  ),
+  how2: e(
+    'Ruko बताता है: "यह फ्रॉड है" या "पक्का नहीं कह सकते"। वह कभी "सुरक्षित" नहीं कहता।',
+    'Ruko batata hai: "Yeh fraud hai" ya "Pakka nahi keh sakte". Woh kabhi "safe" nahi kehta.',
+    'Ruko says "This is a fraud" or "We can\'t be sure". It never says "safe".',
+    'Ruko सांगतो: "हा फ्रॉड आहे" किंवा "नक्की सांगता येत नाही". तो कधीही "सुरक्षित" म्हणत नाही.',
+  ),
+  how3: e(
+    'पैसे चले गए? पाँच छोटे सवाल, और 1930 के लिए कंप्लेंट तैयार।',
+    'Paise chale gaye? Paanch chhote sawaal, aur 1930 ke liye complaint taiyar.',
+    'Already paid? Five short questions and your complaint for 1930 is ready.',
+    'पैसे गेले? पाच छोटे प्रश्न, आणि 1930 साठी तक्रार तयार.',
+  ),
+  privacyNote: e(
+    'कोई अकाउंट नहीं, कॉल की कोई रिकॉर्डिंग नहीं। सेव की गई कंप्लेंट इसी डिवाइस में रहती हैं।',
+    'Koi account nahi, call ki koi recording nahi. Save ki gayi complaints isi device mein rehti hain.',
+    'No account and no call recording. Saved complaints stay on this device.',
+    'अकाउंट नाही, कॉलचं रेकॉर्डिंग नाही. सेव्ह केलेल्या तक्रारी याच डिव्हाइसमध्ये राहतात.',
+  ),
+
   // ----- demo -----
   demoTitle: e('एक कहानी चुनिए', 'Ek kahani chuniye', 'Pick a story', 'एक गोष्ट निवडा'),
   demo1: e('बैंक का OTP कॉल (हिंदी)', 'Bank ka OTP call (Hindi)', 'Bank OTP call (Hindi)', 'बँकेचा OTP कॉल (हिंदी)'),

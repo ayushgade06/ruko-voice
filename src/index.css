@@ -1,20 +1,104 @@
 @import "tailwindcss";
 
+/*
+ * Ruko design tokens.
+ * Warm paper + deep indigo = calm and trustworthy. Red and amber are reserved for
+ * meaning (fraud / unsure / emergency), never decoration. There is no green verdict.
+ */
 @theme {
-  --color-paper: #FFFDF7;
-  --color-ink: #111111;
-  --color-primary: #1E3A8A;
-  --color-danger: #C62828;
-  --color-warn: #B45309;
+  --color-paper: #f7f4ed;
+  --color-surface: #ffffff;
+  --color-sunk: #ede8dd;
+  --color-line: #e2dbcc;
+  --color-ink: #17191e;
+  --color-ink-2: #4b4f58;
+  --color-primary: #1f2d66;
+  --color-primary-2: #2c3d86;
+  --color-primary-soft: #e6e9f5;
+  --color-danger: #c22a1d;
+  --color-danger-2: #a52116;
+  --color-danger-soft: #fbe8e5;
+  --color-warn: #a54a06;
+  --color-warn-soft: #fcf0da;
+
+  --text-small: 17px;
+  --text-small--line-height: 1.4;
   --text-body: 22px;
-  --text-body--line-height: 1.45;
-  --text-title: 32px;
-  --text-title--line-height: 1.2;
-  --font-sans: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --text-body--line-height: 1.4;
+  --text-title: 30px;
+  --text-title--line-height: 1.15;
+  --text-display: 46px;
+  --text-display--line-height: 1.02;
+
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --shadow-card: 0 1px 0 rgb(23 25 30 / 0.04), 0 10px 28px -16px rgb(23 25 30 / 0.28);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 8px 20px -10px rgb(23 25 30 / 0.55);
+
+  --animate-enter: enter 0.38s var(--ease-out) both;
+  --animate-pop: pop 0.55s var(--ease-spring) both;
+  --animate-breathe: breathe 1.8s var(--ease-out) infinite;
+  --animate-bar: bar 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes breathe {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@keyframes bar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     @apply bg-paper text-ink text-body font-sans antialiased;
+    font-feature-settings: "kern";
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-primary-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

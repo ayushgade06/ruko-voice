@@ -1,36 +1,88 @@
+import { LoaderCircle, Mic, Volume2 } from 'lucide-react'
+
 export type MicState = 'idle' | 'listening' | 'thinking' | 'speaking'
 
-const BG: Record<MicState, string> = { idle: 'bg-primary', listening: 'bg-danger', thinking: 'bg-warn', speaking: 'bg-primary' }
-
-const MIC = 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'
-const SPEAKER =
-  'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'
+const BG: Record<MicState, string> = {
+  idle: 'bg-primary',
+  listening: 'bg-danger',
+  thinking: 'bg-warn',
+  speaking: 'bg-primary',
+}
+const DOT: Record<MicState, string> = { idle: 'bg-primary', listening: 'bg-danger', thinking: 'bg-warn', speaking: 'bg-primary' }
 
 type Props = { state: MicState; label: string; onClick: () => void; compact?: boolean }
 
+/** Three bars that bounce while Ruko listens or speaks. Shows the state, not a fake audio level. */
+function Bars({ className = '' }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`flex items-center gap-[3px] ${className}`}>
+      {[0, 0.2, 0.4, 0.1].map((d, i) => (
+        <span key={i} className="h-5 w-1 origin-center animate-bar rounded-full bg-current" style={{ animationDelay: `${d}s` }} />
+      ))}
+    </span>
+  )
+}
+
 /** The circle and its state text are one tap target; the text names the state, not just the colour. */
 export default function MicButton({ state, label, onClick, compact }: Props) {
-  const size = compact ? 'size-24' : 'size-44'
+  const icon =
+    state === 'thinking' ? (
+      <LoaderCircle className="size-[42%] motion-safe:animate-spin" strokeWidth={2.5} />
+    ) : state === 'speaking' ? (
+      <Volume2 className="size-[42%]" strokeWidth={2.25} />
+    ) : (
+      <Mic className="size-[42%]" strokeWidth={2.25} />
+    )
+
+  const circle = (
+    <span className={`relative grid shrink-0 place-items-center ${compact ? 'size-[72px]' : 'size-44'}`}>
+      {state === 'listening' && (
+        <>
+          <span className="absolute inset-0 animate-breathe rounded-full bg-danger/35" />
+          <span className="absolute inset-0 animate-breathe rounded-full bg-danger/25 [animation-delay:0.9s]" />
+        </>
+      )}
+      {!compact && state === 'idle' && <span className="absolute -inset-3 rounded-full bg-primary/[0.07]" />}
+      <span
+        className={`relative grid size-full place-items-center rounded-full text-white shadow-lift transition-colors duration-300 ${BG[state]} bg-[radial-gradient(circle_at_30%_25%,rgb(255_255_255/0.22),transparent_60%)] group-hover:brightness-110 group-active:scale-[0.96]`}
+      >
+        {icon}
+      </span>
+    </span>
+  )
+
+  if (compact)
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={state === 'thinking'}
+        className="group flex w-full items-center gap-4 rounded-3xl border-2 border-line bg-surface p-3 pr-5 text-left shadow-card transition hover:border-primary/30 disabled:cursor-wait"
+      >
+        {circle}
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-3 font-bold">
+          {label}
+          {(state === 'listening' || state === 'speaking') && <Bars className={state === 'listening' ? 'text-danger' : 'text-primary'} />}
+        </span>
+      </button>
+    )
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={state === 'thinking'}
-      className={`flex w-full items-center gap-4 rounded-3xl py-2 focus-visible:outline-4 focus-visible:outline-ink disabled:cursor-wait ${compact ? 'flex-row text-left' : 'flex-col'}`}
+      className="group flex w-full flex-col items-center gap-5 rounded-[32px] py-4 disabled:cursor-wait"
     >
-      <span className={`relative grid shrink-0 place-items-center ${size}`}>
-        {state === 'listening' && <span className="absolute inset-0 rounded-full bg-danger/40 motion-safe:animate-ping" />}
-        <span className={`relative grid place-items-center rounded-full text-white shadow-xl ring-8 ring-white ${size} ${BG[state]}`}>
-          {state === 'thinking' ? (
-            <span className={`rounded-full border-white/40 border-t-white motion-safe:animate-spin ${compact ? 'size-10 border-4' : 'size-16 border-8'}`} />
-          ) : (
-            <svg viewBox="0 0 24 24" className={compact ? 'size-12' : 'size-20'} fill="currentColor" aria-hidden="true">
-              <path d={state === 'speaking' ? SPEAKER : MIC} />
-            </svg>
-          )}
-        </span>
+      {circle}
+      <span className="flex items-center gap-2.5 rounded-full bg-surface px-5 py-2 text-center font-bold shadow-card">
+        {state === 'listening' || state === 'speaking' ? (
+          <Bars className={state === 'listening' ? 'text-danger' : 'text-primary'} />
+        ) : (
+          <span aria-hidden="true" className={`size-2.5 rounded-full ${DOT[state]}`} />
+        )}
+        {label}
       </span>
-      <span className={`text-body font-bold ${compact ? '' : 'text-center'}`}>{label}</span>
     </button>
   )
 }
