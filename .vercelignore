@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+ruko-github
+HACKATHON_IDEATION_AND_STRATEGY.md
