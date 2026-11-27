@@ -284,8 +284,11 @@ export function valueLine(field: 'amount' | 'time' | 'app' | 'utr' | 'caller', v
   switch (field) {
     case 'amount':
       return L(inr(v as number), amountWords(v as number, wordsLang(lang)) + ' ' + t('rupees', lang).speech)
-    case 'time':
-      return L(fmtTime(v as string, lang))
+    case 'time': // spoken with the full month: TTS mangles "नव॰"
+      return L(
+        fmtTime(v as string, lang),
+        new Date(v as string).toLocaleString(LOCALE[lang], { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }),
+      )
     case 'app':
       return appLine(v as AppName, lang)
     case 'utr':
