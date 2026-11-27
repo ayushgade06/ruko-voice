@@ -73,6 +73,23 @@ describe('parseTime', () => {
   test('kal shaam', () => expect(hm(parseTime('kal shaam', now))).toBe('26 18:00'))
   test('abhi', () => expect(hm(parseTime('abhi', now))).toBe('27 12:00'))
   test('nothing', () => expect(parseTime('pata nahi', now)).toBeNull())
+  const md = (d: Date | null) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${hm(d)}`
+  test.each([
+    ['26th November 5 pm', '2026-11-26 17:00'],
+    ['26th of November at 5 p.m.', '2026-11-26 17:00'],
+    ['November 26, 5:30 pm', '2026-11-26 17:30'],
+    ['26 नवंबर शाम 5 बजे', '2026-11-26 17:00'],
+    ['26 नोव्हेंबर संध्याकाळी 5 वाजता', '2026-11-26 17:00'],
+    ['chhabbis november shaam paanch baje', '2026-11-26 17:00'],
+    ['kal shaam saadhe paanch baje', '2026-11-26 17:30'],
+    ['aaj subah 11 baje', '2026-11-27 11:00'],
+    ['10 am', '2026-11-27 10:00'],
+    ['5 baje', '2026-11-26 17:00'], // 17:00 today is still ahead at noon -> yesterday
+    ['raat 10 baje', '2026-11-26 22:00'],
+    ['20 november', '2026-11-20 12:00'],
+    ['5 december', '2025-12-5 12:00'], // future date -> last year
+  ])('%s', (text, want) => expect(md(parseTime(text, now))).toBe(want))
+  test('a lone month word is not a date', () => expect(parseTime('may be', now)).toBeNull())
 })
 
 describe('read-back', () => {

@@ -329,9 +329,53 @@ const PARTS: [RegExp, number][] = [
 ]
 const YESTERDAY = new Set(['kal', 'kaal', 'yesterday', 'कल', 'काल'])
 
-/** When the money went. "das minute pehle", "दहा मिनिटांपूर्वी", "aaj subah", "kal shaam", "abhi". */
+// Month names (Roman, Hindi, Marathi). A month only counts next to a day number, so "may" / "मई" alone is ignored.
+const MONTHS = [
+  'jan january जनवरी जानेवारी',
+  'feb february फरवरी फेब्रुवारी',
+  'mar march मार्च',
+  'apr april अप्रैल एप्रिल',
+  'may मई मे',
+  'jun june जून',
+  'jul july जुलाई जुलै',
+  'aug august अगस्त ऑगस्ट',
+  'sep sept september सितंबर सितम्बर सप्टेंबर',
+  'oct october अक्टूबर अक्तूबर ऑक्टोबर',
+  'nov november नवंबर नवम्बर नोव्हेंबर',
+  'dec december दिसंबर दिसम्बर डिसेंबर',
+].map((names) => names.split(' ').map(norm))
+// Devanagari names may carry a glued suffix (नोव्हेंबरला); Roman ones must match exactly.
+const monthOf = (tok: string) =>
+  MONTHS.findIndex((names) => names.some((n) => tok === n || (/^[ऀ-ॿ]/.test(n) && n.length > 2 && tok.startsWith(n))))
+const FILLER = new Set(['th', 'st', 'nd', 'rd', 'of', 'the', 'at', 'tarikh', 'तारीख', 'तारीखला', 'ko', 'को'])
+const CLOCK = new Set(['baje', 'bje', 'bajey', 'baja', 'बजे', 'vajta', 'wajta', 'वाजता', 'वाजले', 'oclock', 'o', 'pm', 'am', 'पीएम', 'एएम'])
+const PM = new Set(['pm', 'पीएम'])
+const AM = new Set(['am', 'एएम'])
+
+/** "5 pm", "5:30 baje", "saadhe paanch baje", "शाम 5" -> [hour, minute] as said (not yet am/pm-adjusted). */
+function clockOf(t: string[], nums: Run[], skip: Run | undefined, partAt: (i: number) => boolean): [number, number] | null {
+  for (const r of nums) {
+    if (r === skip || r.value <= 0 || r.value >= 25) continue
+    let after = r.end
+    let min = 0
+    const next = nums.find((x) => x.start === r.end)
+    if (next && Number.isInteger(next.value) && next.value < 60 && CLOCK.has(t[next.end])) {
+      min = next.value // "5 30 pm"
+      after = next.end
+    }
+    if (!CLOCK.has(t[after]) && !partAt(r.start - 1) && !partAt(after)) continue
+    const h = Math.floor(r.value)
+    const frac = r.value - h
+    // "5.30" typed -> 30 minutes; "saadhe paanch" (5.5) -> 30 minutes
+    if (frac) min = r.end - r.start === 1 && /\./.test(t[r.start]) ? Math.round(frac * 100) : Math.round(frac * 60)
+    return min < 60 ? [h, min] : null
+  }
+  return null
+}
+
+/** When the money went. "das minute pehle", "aaj subah", "kal shaam", "abhi", "26 November 5 pm", "26 नवंबर शाम 5 बजे". */
 export function parseTime(text: string, now: Date): Date | null {
-  const t = tokens(text)
+  const t = norm(text).replace(/\bp m\b/g, 'pm').replace(/\ba m\b/g, 'am').split(' ').filter((w) => w && !FILLER.has(w))
   const nums = runs(t)
   for (let i = 0; i < t.length; i++) {
     const unit = MIN.test(t[i]) ? 60_000 : HOUR.test(t[i]) ? 3_600_000 : 0
@@ -340,12 +384,40 @@ export function parseTime(text: string, now: Date): Date | null {
     return new Date(now.getTime() - n * unit)
   }
   if (t.some((w) => NOW.has(w))) return new Date(now)
+
+  // "26 November" or "November 26"
+  let date: { month: number; day: number; run: Run } | undefined
+  t.forEach((w, i) => {
+    const month = monthOf(w)
+    if (date || month < 0) return
+    const run = nums.find((r) => (r.end === i || r.start === i + 1) && Number.isInteger(r.value) && r.value >= 1 && r.value <= 31)
+    if (run) date = { month, day: run.value, run }
+  })
+
   const yesterday = t.some((w) => YESTERDAY.has(w))
-  const hour = PARTS.find(([re]) => t.some((w) => re.test(w)))?.[1]
-  if (hour === undefined && !yesterday) return null
+  const part = PARTS.find(([re]) => t.some((w) => re.test(w)))?.[1]
+  const clock = clockOf(t, nums, date?.run, (i) => i >= 0 && i < t.length && PARTS.some(([re]) => re.test(t[i])))
+  if (!date && !yesterday && part === undefined && !clock) return null
+
   const d = new Date(now)
-  if (yesterday) d.setDate(d.getDate() - 1)
-  if (hour !== undefined) d.setHours(hour, 0, 0, 0)
+  if (date) d.setFullYear(now.getFullYear(), date.month, date.day)
+  else if (yesterday) d.setDate(d.getDate() - 1)
+  if (clock) {
+    let [h, m] = clock
+    const pm = t.some((w) => PM.has(w)) || part === 13 || part === 18 || (part === 21 && h >= 6)
+    const am = t.some((w) => AM.has(w)) || part === 9
+    if (pm && h < 12) h += 12
+    else if (am && h === 12) h = 0
+    // ponytail: bare "5 baje" with no am/pm/part of day -> 1-6 means evening (few pay at 3 am); the read-back confirms it.
+    else if (!pm && !am && h >= 1 && h <= 6) h += 12
+    d.setHours(h, m, 0, 0)
+  } else if (part !== undefined) d.setHours(part, 0, 0, 0)
+
+  // Money already went, so a time in the future means the last such day: last year for a date, yesterday for a clock time.
+  if (d > now) {
+    if (date) d.setFullYear(d.getFullYear() - 1)
+    else if (!yesterday) d.setDate(d.getDate() - 1)
+  }
   return d
 }
 
