@@ -18,6 +18,16 @@ No microphone? Tap and type instead. Want to see it first? **Demo dekhiye** play
 
 ## Run it
 
+### With Docker (one command)
+
+```bash
+docker compose up --build    # then open http://localhost:3000
+```
+
+The first page load takes a few seconds while the dev server prepares files. No keys needed; to turn the AI on, run `ANTHROPIC_API_KEY=sk-ant-... docker compose up --build`.
+
+### With Node
+
 ```bash
 npm install
 npm run dev      # http://localhost:5173

@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Without a key the app runs rules-only and shows AI as off.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - RUKO_MODEL=${RUKO_MODEL:-claude-sonnet-5-5}
