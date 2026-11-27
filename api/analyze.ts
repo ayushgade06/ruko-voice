@@ -58,7 +58,7 @@ export async function analyze(texts: string[]): Promise<AiReading | null> {
 }
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
 export function GET() {
   return json({ enabled: !!process.env.ANTHROPIC_API_KEY, model: MODEL })
