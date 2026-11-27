@@ -39,6 +39,8 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 With a key, what you say on the Home screen is also sent to `/api/analyze` (`api/analyze.ts`). That endpoint asks Claude for the same structured reading the rules produce. **Rules stay the floor:** Claude can add red flags or name a scam type the rules missed, but it can never remove a warning, and the schema has no "safe" field. A small "AI ne bhi jaancha" badge shows when it contributed. If the key is missing, the request fails, or there's no answer within 8 seconds, Ruko quietly uses the rules alone. Settings shows which mode is on.
 
+With a key, Claude also **reads your answers to the five complaint questions** (amount, time, app, UTR, caller number), so free-form replies like "26th November 5 pm", "kal shaam saadhe paanch baje" or "डेढ़ लाख" work in any of the four languages. Its answer is checked like typed input (a 12-digit UTR, a 10-digit mobile, a known app, a time that is not in the future) and is always read back for a "Sahi hai?" before it goes on the card. Without a key, or if Claude fails or times out, the built-in parsers read the answer instead.
+
 ## Accuracy
 
 `npm run eval` runs the rules alone over 32 labelled call transcripts (18 scams, 14 legitimate calls; India and US; English, Hindi and Hinglish), carried over from the earlier Ruko copilot:
@@ -69,7 +71,7 @@ The browser's Web Speech API turns speech into text. `src/lib/classify.ts` and `
 
 - No call recording, no account, no database. Complaints and the family contact stay in your browser's `localStorage` (Settings → *Sab mitaayein* clears them).
 - **Honest caveat:** Chrome's speech recognition sends your audio to Google's speech service to transcribe it.
-- With the optional AI on, the transcribed text from the Home screen is sent to Anthropic to classify. Nothing is logged by Ruko.
+- With the optional AI on, the transcribed text from the Home screen and your answers to the complaint questions (amount, time, app, UTR, caller number) are sent to Anthropic to understand them. Nothing is logged by Ruko.
 
 ## Limitations
 

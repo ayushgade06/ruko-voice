@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { MicState } from './components/MicButton'
 import Shell from './components/Shell'
-import { withAi } from './lib/ai'
+import { aiField, withAi } from './lib/ai'
 import { classify, type Classification, type RedFlag, type ScamType } from './lib/classify'
 import { STORIES, type Field, type Story } from './lib/demo'
 import { LANGS, loadLang, saveLang, type LangId } from './lib/languages'
@@ -275,7 +275,7 @@ export default function App() {
     return enter({ name: 'report', field: 'amount', stage: amount !== null ? 'confirm' : 'ask' }, pre)
   }
 
-  function reportInput(sc: ReportScreen, texts: string[]) {
+  async function reportInput(sc: ReportScreen, texts: string[]) {
     const s = S.current
     if (sc.stage === 'confirm') {
       const yn = yesNo(texts)
@@ -284,11 +284,18 @@ export default function App() {
       set({ draft: { ...s.draft, [sc.field]: s.pending }, pending: undefined })
       return nextField(sc.field)
     }
-    if ((sc.field === 'utr' || sc.field === 'caller') && texts.some(isSkip)) {
-      set({ draft: { ...s.draft, [sc.field]: null } })
+    const skippable = sc.field === 'utr' || sc.field === 'caller'
+    const skip = () => {
+      set({ draft: { ...S.current.draft, [sc.field]: null } })
       return nextField(sc.field, [{ key: 'skipOk' }])
     }
-    const v = parseField(sc.field, texts)
+    if (skippable && texts.some((x) => isSkip(x) && x.trim().split(/\s+/).length <= 2)) return skip() // the Skip button / a bare "skip"
+    // Claude reads the answer when AI is on; the rules read it when AI is off, fails, or comes back empty.
+    const id = turn.current
+    const ai = await aiField(sc.field, texts)
+    if (id !== turn.current) return
+    if (ai === 'skip' || (ai === undefined && skippable && texts.some(isSkip))) return skip()
+    const v = (ai ?? parseField(sc.field, texts)) as Value | null
     if (v === null) return fail()
     return reportValue(v)
   }
