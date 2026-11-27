@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FFFDF7;
+  --color-ink: #111111;
+  --color-primary: #1E3A8A;
+  --color-danger: #C62828;
+  --color-warn: #B45309;
+  --text-body: 22px;
+  --text-body--line-height: 1.45;
+  --text-title: 32px;
+  --text-title--line-height: 1.2;
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink text-body font-sans antialiased;
+  }
+}
