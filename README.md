@@ -34,7 +34,7 @@ Put a key in `.env.local`. Git ignores it and only the server reads it:
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-...
-# RUKO_MODEL=claude-opus-5-5   (default)
+# RUKO_MODEL=claude-sonnet-5-5   (default)
 ```
 
 With a key, what you say on the Home screen is also sent to `/api/analyze` (`api/analyze.ts`). That endpoint asks Claude for the same structured reading the rules produce. **Rules stay the floor:** Claude can add red flags or name a scam type the rules missed, but it can never remove a warning, and the schema has no "safe" field. A small "AI ne bhi jaancha" badge shows when it contributed. If the key is missing, the request fails, or there's no answer within 8 seconds, Ruko quietly uses the rules alone. Settings shows which mode is on.
